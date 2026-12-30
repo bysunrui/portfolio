@@ -1,4 +1,4 @@
-# Rui. / Portfolio — public mirror
+# Ruei. / Portfolio — public mirror
 
 The existing CMS remains the sole editor and source of truth. This repository
 contains only the static mirror generator and its deployment workflow. No
