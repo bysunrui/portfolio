@@ -1,0 +1,55 @@
+name: Sync published portfolio
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Twice an hour, avoiding the busier top of each hour (UTC).
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+# Each job receives only the permissions it actually uses.
+permissions: {}
+
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out mirror generator
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Test public snapshot exporter
+        run: python3 -m unittest -v test_build_mirror
+      - name: Build published portfolio
+        run: python3 build_mirror.py --output _site
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
